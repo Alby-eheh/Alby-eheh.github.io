@@ -8,142 +8,186 @@
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
 :root{
-  --bg: var(--tg-theme-bg-color, #0f1218);
-  --card: var(--tg-theme-secondary-bg-color, #191e28);
-  --card2: #222936;
-  --text: var(--tg-theme-text-color, #f4f6fb);
-  --hint: var(--tg-theme-hint-color, #8e98ab);
-  --accent: var(--tg-theme-button-color, #ff8a3d);
-  --accent-text: var(--tg-theme-button-text-color, #ffffff);
-  --line: rgba(255,255,255,.09);
-  --hot: #ff7a3d;
-  --cold: #3b9eff;
-  --ok: #34c759;
-  --warn: #ffb340;
-  --bad: #ff4d4f;
+  --bg: #090c12;
+  --glass: rgba(20, 25, 36, 0.88);
+  --glass2: rgba(28, 35, 50, 0.92);
+  --text: #f3f6fc;
+  --hint: #8b96ab;
+  --line: rgba(255,255,255,0.09);
+  --line-hi: rgba(255,255,255,0.16);
+  --accent: #ff7a3d;
+  --accent2: #ff5630;
+  --cool: #38bdf8;
+  --cool2: #2563eb;
+  --ok: #22c55e;
+  --warn: #f59e0b;
+  --bad: #ef4444;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;overflow-x:hidden}
-body{padding:14px 14px 110px;min-height:100vh}
+html,body{margin:0;background:#090c12;color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,sans-serif;overflow-x:hidden}
+body{
+  padding:14px 14px 108px;
+  min-height:100vh;
+  background:
+    radial-gradient(420px 260px at 8% -4%, rgba(255,122,61,0.16), transparent 70%),
+    radial-gradient(380px 260px at 95% 22%, rgba(56,189,248,0.11), transparent 70%),
+    #090c12;
+}
 
 /* Header */
-.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
-.brand h1{font-size:21px;font-weight:800;letter-spacing:-.4px;margin:0;display:flex;align-items:center;gap:7px}
-.sub{color:var(--hint);font-size:12.5px;margin-top:3px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.pill-sm{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.07);font-size:11.5px;font-weight:600;color:var(--text);font-variant-numeric:tabular-nums}
-.dot{width:7px;height:7px;border-radius:50%;background:var(--ok);display:inline-block}
-.dot.warn{background:var(--warn)}
-.dot.bad{background:var(--bad)}
-.badge{background:var(--accent);color:var(--accent-text);border-radius:999px;font-size:12px;padding:5px 11px;font-weight:700;white-space:nowrap;flex:none;display:none;box-shadow:0 4px 14px rgba(255,138,61,.35)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+.brand-row{display:flex;align-items:center;gap:10px;min-width:0}
+.emblem{
+  width:38px;height:38px;border-radius:12px;flex:none;
+  background:linear-gradient(135deg,rgba(255,122,61,0.28),rgba(255,86,48,0.1));
+  border:1px solid rgba(255,122,61,0.45);
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 4px 18px rgba(255,122,61,0.22);
+}
+.brand h1{font-size:19px;font-weight:800;letter-spacing:-0.4px;margin:0;line-height:1.1}
+.sub{color:var(--hint);font-size:12px;margin-top:3px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-variant-numeric:tabular-nums}
+.pill-sm{display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,0.06);border:1px solid var(--line);font-size:11.5px;font-weight:600;color:var(--text)}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--ok);display:inline-block;box-shadow:0 0 8px rgba(34,197,94,0.7)}
+.dot.warn{background:var(--warn);box-shadow:0 0 8px rgba(245,158,11,0.7)}
+.dot.bad{background:var(--bad);box-shadow:0 0 8px rgba(239,68,68,0.7)}
+.top-actions{display:flex;align-items:center;gap:7px;flex:none}
+.icon-btn{width:34px;height:34px;border-radius:11px;border:1px solid var(--line);background:var(--glass);color:var(--text);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.icon-btn.sel{border-color:var(--accent);color:var(--accent);background:rgba(255,122,61,0.15)}
+.badge{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border-radius:999px;font-size:11.5px;padding:5px 10px;font-weight:700;white-space:nowrap;display:none;box-shadow:0 4px 14px rgba(255,122,61,0.35)}
 .badge.on{display:inline-block}
 
 /* Segmented Tabs */
-.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--card);border-radius:15px;padding:4px;margin-bottom:14px;border:1px solid var(--line)}
-.tab{min-width:0;text-align:center;padding:9px 4px;border-radius:11px;font-weight:700;font-size:13px;color:var(--hint);cursor:pointer;transition:.18s ease;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tab.active{background:linear-gradient(135deg,rgba(255,255,255,.11),rgba(255,255,255,.05));color:var(--text);box-shadow:0 2px 8px rgba(0,0,0,.28)}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--glass);border-radius:15px;padding:4px;margin-bottom:14px;border:1px solid var(--line);backdrop-filter:blur(12px)}
+.tab{min-width:0;display:flex;align-items:center;justify-content:center;gap:6px;padding:9px 4px;border-radius:11px;font-weight:700;font-size:13px;color:var(--hint);cursor:pointer;transition:.18s ease;white-space:nowrap}
+.tab.active{background:linear-gradient(180deg,rgba(255,255,255,0.12),rgba(255,255,255,0.05));color:var(--text);border:1px solid var(--line-hi);box-shadow:0 3px 10px rgba(0,0,0,0.35)}
 
-/* Cards */
-.card{background:var(--card);border-radius:18px;padding:14px;margin-bottom:11px;border:1px solid var(--line);position:relative;overflow:hidden}
+/* Glass Cards */
+.card{background:var(--glass);border-radius:20px;padding:15px;margin-bottom:12px;border:1px solid var(--line);box-shadow:0 8px 28px rgba(0,0,0,0.32);backdrop-filter:blur(12px);position:relative;overflow:hidden}
 .card.pending{border:1.5px dashed var(--accent)}
-.card.glow-heat{background:linear-gradient(155deg,rgba(255,122,61,.16) 0%,var(--card) 60%);border-color:rgba(255,122,61,.45)}
-.card.glow-cool{background:linear-gradient(155deg,rgba(59,158,255,.16) 0%,var(--card) 60%);border-color:rgba(59,158,255,.45)}
+.card.glow-heat{background:linear-gradient(160deg,rgba(255,122,61,0.18) 0%,var(--glass) 62%);border-color:rgba(255,122,61,0.42)}
+.card.glow-cool{background:linear-gradient(160deg,rgba(56,189,248,0.16) 0%,var(--glass) 62%);border-color:rgba(56,189,248,0.42)}
 
-/* Hero Next Alarm Banner */
-.hero{background:linear-gradient(135deg,rgba(255,138,61,.18),rgba(255,138,61,.04));border:1px solid rgba(255,138,61,.32);border-radius:16px;padding:12px 14px;margin-bottom:12px;font-size:13px;line-height:1.45;display:flex;align-items:center;gap:10px}
-.hero .ico{font-size:22px;flex:none}
+/* Hero Banner */
+.hero{background:linear-gradient(135deg,rgba(255,122,61,0.2),rgba(255,86,48,0.05));border:1px solid rgba(255,122,61,0.38);border-radius:18px;padding:12px 14px;margin-bottom:12px;font-size:13px;line-height:1.45;display:flex;align-items:center;gap:11px}
+.hero-ico{width:36px;height:36px;border-radius:11px;background:rgba(255,122,61,0.2);color:var(--accent);display:flex;align-items:center;justify-content:center;flex:none}
 
 /* Alarm Cards */
-.alarm{display:flex;align-items:center;gap:10px}
-.alarm .time{font-size:28px;font-weight:800;letter-spacing:-1px;font-variant-numeric:tabular-nums;min-width:74px;flex:none}
-.alarm.off .time,.alarm.off .meta{opacity:.38}
+.alarm{display:flex;align-items:center;gap:11px;padding-left:16px}
+.alarm::before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:4px;border-radius:0 4px 4px 0;background:linear-gradient(180deg,var(--accent),var(--accent2))}
+.alarm.off::before{background:rgba(255,255,255,0.12)}
+.alarm .time{font-size:29px;font-weight:800;letter-spacing:-1px;font-variant-numeric:tabular-nums;min-width:76px;flex:none}
+.alarm.off .time,.alarm.off .meta{opacity:0.38}
 .alarm .meta{flex:1;min-width:0}
 .alarm .roomline{font-size:13.5px;font-weight:700;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tags{display:flex;flex-wrap:wrap;gap:5px}
-.tag{font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.07);color:var(--hint)}
-.tag.hot{background:rgba(255,122,61,.16);color:#ffaa78}
-.tag.new{background:rgba(255,138,61,.22);color:var(--accent)}
+.tag{font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,0.07);color:var(--hint)}
+.tag.hot{background:rgba(255,122,61,0.16);color:#ffaa78}
+.tag.new{background:rgba(255,122,61,0.24);color:#ffb088}
 
-.switch{position:relative;width:48px;height:28px;flex:none;cursor:pointer}
+.switch{position:relative;width:46px;height:27px;flex:none;cursor:pointer}
 .switch input{display:none}
-.switch span{position:absolute;inset:0;background:rgba(255,255,255,.16);border-radius:999px;transition:.2s}
-.switch span:before{content:"";position:absolute;width:22px;height:22px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.switch span{position:absolute;inset:0;background:rgba(255,255,255,0.16);border-radius:999px;transition:.2s}
+.switch span:before{content:"";position:absolute;width:21px;height:21px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s;box-shadow:0 1px 4px rgba(0,0,0,0.35)}
 .switch input:checked+span{background:var(--ok)}
-.switch input:checked+span:before{transform:translateX(20px)}
-.del{background:rgba(255,77,79,.12);border:0;color:var(--bad);font-size:16px;width:32px;height:32px;border-radius:10px;cursor:pointer;flex:none;display:flex;align-items:center;justify-content:center}
-
-.empty{text-align:center;color:var(--hint);padding:24px 10px;font-size:13.5px;line-height:1.5}
+.switch input:checked+span:before{transform:translateX(19px)}
+.del{background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.22);color:#f87171;width:32px;height:32px;border-radius:10px;cursor:pointer;flex:none;display:flex;align-items:center;justify-content:center}
 
 /* Buttons & Form Controls */
-.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:0;border-radius:14px;padding:13px 14px;font-size:15px;font-weight:700;background:var(--accent);color:var(--accent-text);cursor:pointer}
-.btn.ghost{background:var(--card);color:var(--accent);border:1px solid rgba(255,138,61,.35)}
-.btn.danger{background:rgba(255,77,79,.14);color:#ff6b6d;border:1px solid rgba(255,77,79,.38)}
-.btn.danger.armed{background:var(--bad);color:#fff}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:0;border-radius:14px;padding:13px 14px;font-size:14.5px;font-weight:700;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;cursor:pointer;box-shadow:0 6px 20px rgba(255,122,61,0.28)}
+.btn.ghost{background:var(--glass);color:var(--accent);border:1px solid rgba(255,122,61,0.35);box-shadow:none}
+.btn.danger{background:rgba(239,68,68,0.12);color:#f87171;border:1px solid rgba(239,68,68,0.35);box-shadow:none}
+.btn.danger.armed{background:var(--bad);color:#fff;border-color:var(--bad)}
 
-label.l{display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:var(--hint);margin:13px 0 7px}
-input[type=time]{width:100%;font-size:40px;font-weight:800;text-align:center;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:15px;padding:8px 0;font-variant-numeric:tabular-nums}
+label.l{display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:var(--hint);margin:14px 0 7px}
+input[type=time]{width:100%;font-size:42px;font-weight:800;text-align:center;background:rgba(9,12,18,0.75);color:var(--text);border:1px solid var(--line-hi);border-radius:16px;padding:8px 0;font-variant-numeric:tabular-nums}
 .chips{display:flex;gap:7px;flex-wrap:wrap}
-.chip{padding:8px 13px;border-radius:999px;background:var(--bg);border:1px solid var(--line);font-size:13px;font-weight:600;cursor:pointer;color:var(--text)}
-.chip.sel{background:var(--accent);color:var(--accent-text);border-color:var(--accent)}
+.chip{padding:7px 12px;border-radius:999px;background:rgba(255,255,255,0.05);border:1px solid var(--line);font-size:12.5px;font-weight:600;cursor:pointer;color:var(--text);display:inline-flex;align-items:center;gap:5px}
+.chip.sel{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border-color:transparent;box-shadow:0 3px 12px rgba(255,122,61,0.3)}
 
-.stepper{display:flex;align-items:center;justify-content:center;gap:16px}
-.stepper button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:22px;font-weight:700;cursor:pointer}
-.stepper .val{font-size:32px;font-weight:800;min-width:78px;text-align:center;font-variant-numeric:tabular-nums}
-.summary{margin-top:13px;padding:10px 12px;border-radius:12px;background:rgba(255,138,61,.12);border:1px solid rgba(255,138,61,.25);font-size:13px;line-height:1.45}
+.range-row{display:flex;align-items:center;gap:12px;margin-top:4px}
+input[type=range]{flex:1;accent-color:var(--accent);height:6px;cursor:pointer}
+.temp-pill{min-width:62px;text-align:center;font-size:20px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--accent)}
+.summary{margin-top:14px;padding:11px 13px;border-radius:13px;background:rgba(255,122,61,0.11);border:1px solid rgba(255,122,61,0.28);font-size:13px;line-height:1.45}
 
-/* Clima Room Cards */
-.room{display:flex;justify-content:space-between;align-items:flex-start}
-.room .name{font-size:17px;font-weight:800}
-.room .state{font-size:12.5px;color:var(--hint);margin-top:2px}
-.room .temp{font-size:36px;font-weight:800;letter-spacing:-1px;text-align:right;font-variant-numeric:tabular-nums;line-height:1}
-.room .temp small{display:block;font-size:11px;font-weight:600;color:var(--hint);letter-spacing:0;margin-top:3px}
-.modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:13px 0 4px}
-.mode{min-width:0;text-align:center;padding:11px 4px;border-radius:12px;background:rgba(0,0,0,.22);border:1px solid var(--line);font-weight:700;font-size:13px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mode.sel.heat{background:var(--hot);border-color:var(--hot);color:#fff}
-.mode.sel.cool{background:var(--cold);border-color:var(--cold);color:#fff}
-.mode.sel.off{background:#525b6c;border-color:#525b6c;color:#fff}
+/* Thermostat Gauge (Clima) */
 .scenes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.room-hdr{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.room-name{font-size:17px;font-weight:800}
+.room-sub{font-size:12px;color:var(--hint);margin-top:2px}
+.amb-pill{padding:4px 10px;border-radius:999px;background:rgba(255,255,255,0.06);border:1px solid var(--line);font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
 
-/* Action Grid & Telemetry (Oliver Tab) */
-.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:11px}
-.metric{min-width:0;background:var(--card);border:1px solid var(--line);border-radius:15px;padding:10px 9px 9px}
-.metric .k{font-size:10.5px;color:var(--hint);font-weight:700;text-transform:uppercase;letter-spacing:.4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.metric .v{font-size:19px;font-weight:800;margin:3px 0 6px;font-variant-numeric:tabular-nums}
-.bar{height:5px;border-radius:999px;background:rgba(255,255,255,.1);overflow:hidden}
-.bar>i{display:block;height:100%;border-radius:999px;background:var(--ok)}
-.bar.warn>i{background:var(--warn)}
-.bar.bad>i{background:var(--bad)}
+.dial-wrap{display:flex;align-items:center;justify-content:center;gap:18px;margin:12px 0 8px}
+.dial-btn{width:44px;height:44px;border-radius:50%;border:1px solid var(--line-hi);background:rgba(255,255,255,0.06);color:var(--text);font-size:22px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.dial-svg{position:relative;width:136px;height:96px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
+.dial-svg svg{position:absolute;top:0;left:0;width:136px;height:96px}
+.dial-val{font-size:34px;font-weight:800;letter-spacing:-1px;font-variant-numeric:tabular-nums;line-height:1;z-index:1}
+.dial-lbl{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--hint);margin-top:3px;margin-bottom:4px;z-index:1}
+
+.modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:10px 0 4px}
+.mode{min-width:0;display:flex;align-items:center;justify-content:center;gap:5px;padding:10px 4px;border-radius:12px;background:rgba(255,255,255,0.05);border:1px solid var(--line);font-weight:700;font-size:12.5px;cursor:pointer;white-space:nowrap}
+.mode.sel.heat{background:linear-gradient(135deg,var(--accent),var(--accent2));border-color:transparent;color:#fff}
+.mode.sel.cool{background:linear-gradient(135deg,var(--cool),var(--cool2));border-color:transparent;color:#fff}
+.mode.sel.off{background:#4b5565;border-color:transparent;color:#fff}
+
+/* Oliver Telemetry Rings */
+.rings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.ring-card{min-width:0;background:var(--glass);border:1px solid var(--line);border-radius:18px;padding:11px 6px 10px;display:flex;flex-direction:column;align-items:center;text-align:center}
+.ring-box{position:relative;width:68px;height:68px;display:flex;align-items:center;justify-content:center}
+.ring-box svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.ring-val{font-size:15px;font-weight:800;font-variant-numeric:tabular-nums}
+.ring-k{font-size:10.5px;font-weight:700;color:var(--hint);text-transform:uppercase;letter-spacing:.4px;margin-top:6px}
+.ring-s{font-size:10.5px;color:var(--hint);margin-top:1px;font-variant-numeric:tabular-nums}
 
 .svc-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:8px}
-.svc{min-width:0;display:flex;align-items:center;gap:7px;padding:7px 9px;border-radius:11px;background:rgba(255,255,255,.04);font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.svc{min-width:0;display:flex;align-items:center;gap:7px;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.05);font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 .act-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
-.act{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:11px 11px;border-radius:14px;background:var(--bg);border:1px solid var(--line);color:var(--text);font-size:12.5px;font-weight:700;cursor:pointer;text-align:left}
+.act{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:11px 11px;border-radius:14px;background:rgba(255,255,255,0.04);border:1px solid var(--line);color:var(--text);font-size:12.5px;font-weight:700;cursor:pointer;text-align:left}
 .act small{font-size:11px;font-weight:500;color:var(--hint)}
-.act.sel{border-color:var(--accent);background:rgba(255,138,61,.16)}
+.act.sel{border-color:var(--accent);background:rgba(255,122,61,0.16)}
 
-.sec-title{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:var(--hint);margin:2px 0 6px}
-.note{font-size:12px;color:var(--hint);text-align:center;margin-top:12px;line-height:1.45}
+.sec-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:var(--hint);margin:0 0 6px}
+.note{font-size:11.5px;color:var(--hint);text-align:center;margin-top:12px;line-height:1.45}
 .hidden{display:none}
-.fallbackbar{position:fixed;left:0;right:0;bottom:0;padding:12px 14px calc(12px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line);z-index:20}
+.fallbackbar{position:fixed;left:0;right:0;bottom:0;padding:12px 14px calc(12px + env(safe-area-inset-bottom));background:rgba(9,12,18,0.94);border-top:1px solid var(--line);backdrop-filter:blur(10px);z-index:20}
 </style>
 </head>
 <body>
 
 <div class="top">
-  <div class="brand">
-    <h1>&#129418; Oliver &amp; Casa</h1>
-    <div class="sub">
-      <span id="now">IT --:--</span>
-      <span class="pill-sm" id="cpuPill"><span class="dot" id="cpuDot"></span><span id="cpuTxt">CPU --</span></span>
+  <div class="brand-row">
+    <div class="emblem">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ff8a3d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L4 7l2 10 6 5 6-5 2-10-8-5z"/><path d="M9 12l3 3 3-3"/></svg>
+    </div>
+    <div class="brand">
+      <h1>Oliver &amp; Casa</h1>
+      <div class="sub">
+        <span id="liveClock">IT --:--:--</span>
+        <span class="pill-sm"><span class="dot" id="cpuDot"></span><span id="cpuTxt">Oliver</span></span>
+      </div>
     </div>
   </div>
-  <span class="badge" id="badge"></span>
+  <div class="top-actions">
+    <button class="icon-btn" id="refreshBtn" title="Aggiorna stato">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+    </button>
+    <span class="badge" id="badge"></span>
+  </div>
 </div>
 
 <div class="tabs">
-  <div class="tab active" data-tab="alarms">&#9200; Sveglie</div>
-  <div class="tab" data-tab="clima">&#10052;&#65039; Clima</div>
-  <div class="tab" data-tab="oliver">&#128421;&#65039; Oliver</div>
+  <div class="tab active" data-tab="alarms">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M5 3 2 6"/><path d="m22 6-3-3"/></svg>
+    Sveglie
+  </div>
+  <div class="tab" data-tab="clima">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z"/></svg>
+    Clima
+  </div>
+  <div class="tab" data-tab="oliver">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="8" rx="2"/><rect x="2" y="13" width="20" height="8" rx="2"/><line x1="6" y1="7" x2="6.01" y2="7"/><line x1="6" y1="17" x2="6.01" y2="17"/></svg>
+    Oliver
+  </div>
 </div>
 
 <!-- TAB 1: SVEGLIE -->
@@ -151,15 +195,17 @@ input[type=time]{width:100%;font-size:40px;font-weight:800;text-align:center;bac
   <div id="nextHero"></div>
   <div id="alarmList"></div>
 
-  <button class="btn ghost" id="openForm">&#65291; Nuova sveglia</button>
+  <button class="btn ghost hidden" id="openForm">+ Nuova sveglia</button>
 
-  <div class="card hidden" id="form" style="margin-top:11px">
-    <label class="l" style="margin-top:0">Scelta rapida o orario</label>
+  <div class="card" id="form" style="margin-top:11px">
+    <div class="sec-title">Imposta sveglia con pre-riscaldamento</div>
     <div class="chips" id="fPresets" style="margin-bottom:10px">
+      <div class="chip" data-t="06:30">06:30</div>
       <div class="chip" data-t="07:00">07:00</div>
       <div class="chip sel" data-t="07:30">07:30</div>
       <div class="chip" data-t="08:00">08:00</div>
       <div class="chip" data-t="08:30">08:30</div>
+      <div class="chip" data-t="09:00">09:00</div>
     </div>
     <input type="time" id="fTime" value="07:30">
 
@@ -170,18 +216,17 @@ input[type=time]{width:100%;font-size:40px;font-weight:800;text-align:center;bac
     </div>
 
     <label class="l">Temperatura target</label>
-    <div class="stepper">
-      <button id="tMinus">&minus;</button>
-      <div class="val"><span id="fTemp">22</span>&deg;</div>
-      <button id="tPlus">+</button>
+    <div class="range-row">
+      <input type="range" id="fTempRange" min="16" max="30" value="22">
+      <div class="temp-pill"><span id="fTemp">22</span>&deg;C</div>
     </div>
 
     <label class="l">Accendi condizionatore</label>
     <div class="chips" id="fLead">
-      <div class="chip" data-v="15">15 min prima</div>
-      <div class="chip sel" data-v="30">30 min prima</div>
-      <div class="chip" data-v="45">45 min prima</div>
-      <div class="chip" data-v="60">1 ora prima</div>
+      <div class="chip" data-v="15">15 min</div>
+      <div class="chip sel" data-v="30">30 min</div>
+      <div class="chip" data-v="45">45 min</div>
+      <div class="chip" data-v="60">1 ora</div>
     </div>
 
     <label class="l">Ripetizione</label>
@@ -208,7 +253,7 @@ input[type=time]{width:100%;font-size:40px;font-weight:800;text-align:center;bac
 
 <!-- TAB 3: OLIVER -->
 <section id="tab-oliver" class="hidden">
-  <div class="metrics" id="metricsRow"></div>
+  <div class="rings" id="ringsRow"></div>
 
   <div class="card">
     <div class="sec-title">Servizi su Oliver</div>
@@ -216,7 +261,7 @@ input[type=time]{width:100%;font-size:40px;font-weight:800;text-align:center;bac
   </div>
 
   <div class="card">
-    <div class="sec-title">Modalit&agrave; &amp; Azioni Server</div>
+    <div class="sec-title">Modalit&agrave; &amp; Controlli</div>
     <div class="act-grid">
       <button class="act" data-ops="night_on">&#127769; Modalit&agrave; Notte<small>Risparmio / silenziosa</small></button>
       <button class="act" data-ops="night_off">&#9728;&#65039; Modalit&agrave; Giorno<small>Ripristina tutto</small></button>
@@ -242,7 +287,7 @@ input[type=time]{width:100%;font-size:40px;font-weight:800;text-align:center;bac
   <button class="btn danger" id="rebootBtn">&#128257; Reboot completo Oliver</button>
 </section>
 
-<div class="note" id="hint">Le azioni selezionate vengono inviate al bot quando premi il pulsante in basso.</div>
+<div class="note" id="hint">Premi il pulsante in basso per applicare e ricevere lo stato aggiornato.</div>
 
 <div class="fallbackbar hidden" id="fallback">
   <button class="btn" id="fallbackBtn">Applica</button>
@@ -252,20 +297,22 @@ input[type=time]{width:100%;font-size:40px;font-weight:800;text-align:center;bac
 (function(){
   var tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
   var inTelegram = !!(tg && tg.platform && tg.platform !== "unknown" && typeof tg.sendData === "function");
-  if (tg) { try { tg.ready(); tg.expand(); } catch(e){} }
+  if (tg) {
+    try {
+      tg.ready();
+      tg.expand();
+      if (tg.setHeaderColor) tg.setHeaderColor("#090c12");
+      if (tg.setBackgroundColor) tg.setBackgroundColor("#090c12");
+      if (tg.MainButton && tg.MainButton.setParams) {
+        tg.MainButton.setParams({ color: "#ff7a3d", text_color: "#ffffff" });
+      }
+    } catch(e){}
+  }
 
   var ROOMS = { alby: "Stanza Alby", salotto: "Salotto" };
   var REPEAT = { once: "Una volta", weekdays: "Lun\u2013Ven", daily: "Ogni giorno" };
   var MODE_LABEL = { heat: "Caldo", cool: "Freddo", off: "Spento", dry: "Deumidifica", fan_only: "Ventola", auto: "Auto", heat_cool: "Auto" };
-  var SVC_LABELS = {
-    deals: "Deals Bot",
-    ops: "Ops Bot",
-    aura: "Aura Music",
-    ha: "Home Assistant",
-    adguard: "AdGuard DNS",
-    quiz: "QuizMedicina",
-    cf: "Cloudflared"
-  };
+  var SVC_LABELS = { deals: "Deals Bot", ops: "Ops Bot", aura: "Aura Music", ha: "Home Assistant", adguard: "AdGuard DNS", quiz: "QuizMedicina", cf: "Cloudflared" };
 
   function getParams(){ return new URLSearchParams(location.search); }
   function decodeState(){
@@ -278,7 +325,7 @@ input[type=time]{width:100%;font-size:40px;font-weight:800;text-align:center;bac
     } catch(e) { return null; }
   }
 
-  var raw = decodeState() || { n: "--:--", a: [], c: {}, o: {} };
+  var raw = decodeState() || { ts: 0, n: "--:--", a: [], c: {}, o: {} };
   var alarms = (raw.a || []).map(function(x){
     return { id: x.i, h: x.h, m: x.m, room: x.r, temp: x.t, lead: x.l, repeat: x.p, on: !!x.e, isNew: false };
   });
@@ -299,6 +346,37 @@ input[type=time]{width:100%;font-size:40px;font-weight:800;text-align:center;bac
     return pad(Math.floor(t / 60)) + ":" + pad(t % 60);
   }
 
+  function updateClock(){
+    var now = new Date();
+    var tStr;
+    try {
+      tStr = new Intl.DateTimeFormat("it-IT", {
+        timeZone: "Europe/Rome", hour: "2-digit", minute: "2-digit", second: "2-digit"
+      }).format(now);
+    } catch(e) {
+      tStr = pad(now.getHours()) + ":" + pad(now.getMinutes()) + ":" + pad(now.getSeconds());
+    }
+    var ageStr = "";
+    if (raw.ts) {
+      var mins = Math.max(0, Math.floor((Date.now() / 1000 - raw.ts) / 60));
+      ageStr = mins === 0 ? "live" : (mins < 60 ? (mins + "m fa") : (Math.floor(mins / 60) + "h fa"));
+    }
+    $("liveClock").textContent = "IT " + tStr + (ageStr ? (" \u00b7 " + ageStr) : "");
+  }
+  updateClock();
+  setInterval(updateClock, 1000);
+
+  function renderHeader(){
+    var tp = oliver.tp;
+    if (tp != null) {
+      $("cpuTxt").textContent = tp + "\u00b0C" + (oliver.up ? (" \u00b7 " + oliver.up) : "");
+      $("cpuDot").className = "dot" + (tp >= 72 ? " bad" : (tp >= 60 ? " warn" : ""));
+    } else {
+      $("cpuTxt").textContent = "Oliver";
+    }
+    $("refreshBtn").classList.toggle("sel", ops.some(function(o){ return o.t === "refresh"; }));
+  }
+
   function renderBadge(){
     var b = $("badge");
     if (ops.length) {
@@ -307,24 +385,15 @@ input[type=time]{width:100%;font-size:40px;font-weight:800;text-align:center;bac
     } else {
       b.classList.remove("on");
     }
-    var label = "Applica " + ops.length + (ops.length === 1 ? " azione" : " azioni");
+    var label = ops.length === 1 && ops[0].t === "refresh"
+      ? "Aggiorna stato live"
+      : ("Applica " + ops.length + (ops.length === 1 ? " azione" : " azioni"));
     if (tg && inTelegram) {
       if (ops.length) { tg.MainButton.setText(label); tg.MainButton.show(); }
       else { tg.MainButton.hide(); }
     } else {
       $("fallback").classList.toggle("hidden", !ops.length);
-      $("fallbackBtn").textContent = label + " (anteprima browser)";
-    }
-  }
-
-  function renderHeader(){
-    $("now").textContent = "IT " + (raw.n || "--:--") + (oliver.up ? (" \u00b7 up " + oliver.up) : "");
-    var tp = oliver.tp;
-    if (tp != null) {
-      $("cpuTxt").textContent = "Oliver " + tp + "\u00b0C";
-      $("cpuDot").className = "dot" + (tp >= 72 ? " bad" : (tp >= 60 ? " warn" : ""));
-    } else {
-      $("cpuTxt").textContent = "Oliver";
+      $("fallbackBtn").textContent = label + " (anteprima)";
     }
   }
 
@@ -333,8 +402,9 @@ input[type=time]{width:100%;font-size:40px;font-weight:800;text-align:center;bac
     var hero = $("nextHero");
     if (active.length) {
       var nx = active[0];
-      hero.innerHTML = '<div class="hero"><div class="ico">&#128293;</div><div><b>Prossimo pre-riscaldamento: ' +
-        preheatTime(nx.h, nx.m, nx.lead) + '</b><br><span style="color:var(--hint)">' +
+      hero.innerHTML = '<div class="hero"><div class="hero-ico">' +
+        '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>' +
+        '</div><div><b>Prossima accensione: ' + preheatTime(nx.h, nx.m, nx.lead) + '</b><br><span style="color:var(--hint)">' +
         (ROOMS[nx.room] || nx.room) + ' a ' + nx.temp + '&deg;C &middot; sveglia ' + pad(nx.h) + ':' + pad(nx.m) + '</span></div></div>';
     } else {
       hero.innerHTML = "";
@@ -342,30 +412,35 @@ input[type=time]{width:100%;font-size:40px;font-weight:800;text-align:center;bac
 
     var list = $("alarmList");
     if (!alarms.length) {
-      list.innerHTML = '<div class="card empty">Nessuna sveglia impostata.<br>Premi <b>+ Nuova sveglia</b>: il condizionatore si accende in automatico prima che suoni.</div>';
-      return;
-    }
-    list.innerHTML = alarms.map(function(a, idx){
-      return '<div class="card alarm ' + (a.on ? "" : "off") + (a.isNew ? " pending" : "") + '">' +
-        '<div class="time">' + pad(a.h) + ':' + pad(a.m) + '</div>' +
-        '<div class="meta">' +
-          '<div class="roomline">' + (ROOMS[a.room] || a.room) + ' &middot; ' + a.temp + '&deg;C</div>' +
-          '<div class="tags">' +
-            '<span class="tag hot">&#128293; ' + preheatTime(a.h, a.m, a.lead) + '</span>' +
-            '<span class="tag">' + (REPEAT[a.repeat] || a.repeat) + '</span>' +
-            (a.isNew ? '<span class="tag new">nuova</span>' : '') +
+      list.innerHTML = "";
+      $("openForm").classList.add("hidden");
+      $("form").classList.remove("hidden");
+    } else {
+      $("openForm").classList.remove("hidden");
+      list.innerHTML = alarms.map(function(a, idx){
+        return '<div class="card alarm ' + (a.on ? "" : "off") + (a.isNew ? " pending" : "") + '">' +
+          '<div class="time">' + pad(a.h) + ':' + pad(a.m) + '</div>' +
+          '<div class="meta">' +
+            '<div class="roomline">' + (ROOMS[a.room] || a.room) + ' &middot; ' + a.temp + '&deg;C</div>' +
+            '<div class="tags">' +
+              '<span class="tag hot">Caldo dalle ' + preheatTime(a.h, a.m, a.lead) + '</span>' +
+              '<span class="tag">' + (REPEAT[a.repeat] || a.repeat) + '</span>' +
+              (a.isNew ? '<span class="tag new">nuova</span>' : '') +
+            '</div>' +
           '</div>' +
-        '</div>' +
-        '<label class="switch"><input type="checkbox" data-i="' + idx + '" ' + (a.on ? "checked" : "") + '><span></span></label>' +
-        '<button class="del" data-d="' + idx + '" aria-label="Elimina">&#128465;</button>' +
-      '</div>';
-    }).join("");
-    Array.prototype.forEach.call(list.querySelectorAll("input[type=checkbox]"), function(el){
-      el.addEventListener("change", function(){ toggleAlarm(parseInt(el.getAttribute("data-i"), 10)); });
-    });
-    Array.prototype.forEach.call(list.querySelectorAll(".del"), function(el){
-      el.addEventListener("click", function(){ deleteAlarm(parseInt(el.getAttribute("data-d"), 10)); });
-    });
+          '<label class="switch"><input type="checkbox" data-i="' + idx + '" ' + (a.on ? "checked" : "") + '><span></span></label>' +
+          '<button class="del" data-d="' + idx + '" aria-label="Elimina">' +
+            '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>' +
+          '</button>' +
+        '</div>';
+      }).join("");
+      Array.prototype.forEach.call(list.querySelectorAll("input[type=checkbox]"), function(el){
+        el.addEventListener("change", function(){ toggleAlarm(parseInt(el.getAttribute("data-i"), 10)); });
+      });
+      Array.prototype.forEach.call(list.querySelectorAll(".del"), function(el){
+        el.addEventListener("click", function(){ deleteAlarm(parseInt(el.getAttribute("data-d"), 10)); });
+      });
+    }
   }
 
   function toggleAlarm(i){
@@ -387,7 +462,7 @@ input[type=time]{width:100%;font-size:40px;font-weight:800;text-align:center;bac
   function renderSummary(){
     var t = $("fTime").value || "07:30";
     var hm = t.split(":"); var h = parseInt(hm[0], 10), m = parseInt(hm[1], 10);
-    $("summary").innerHTML = "&#128293; Alle <b>" + preheatTime(h, m, f.lead) + "</b> accendo <b>" + ROOMS[f.room] +
+    $("summary").innerHTML = "Alle <b>" + preheatTime(h, m, f.lead) + "</b> accendo <b>" + ROOMS[f.room] +
       "</b> a <b>" + f.temp + "&deg;C</b> (display LED spento), cos&igrave; alle <b>" + pad(h) + ":" + pad(m) + "</b> trovi caldo.";
   }
 
@@ -418,8 +493,11 @@ input[type=time]{width:100%;font-size:40px;font-weight:800;text-align:center;bac
     renderSummary();
   });
   $("fTime").addEventListener("input", renderSummary);
-  $("tMinus").addEventListener("click", function(){ f.temp = Math.max(16, f.temp - 1); $("fTemp").textContent = f.temp; haptic(); renderSummary(); });
-  $("tPlus").addEventListener("click", function(){ f.temp = Math.min(30, f.temp + 1); $("fTemp").textContent = f.temp; haptic(); renderSummary(); });
+  $("fTempRange").addEventListener("input", function(){
+    f.temp = parseInt(this.value, 10);
+    $("fTemp").textContent = f.temp;
+    renderSummary();
+  });
   bindChips("fRoom", "room", false);
   bindChips("fLead", "lead", true);
   bindChips("fRepeat", "repeat", false);
@@ -442,14 +520,23 @@ input[type=time]{width:100%;font-size:40px;font-weight:800;text-align:center;bac
     clima[room].pm = mode; clima[room].pt = temp;
   }
 
-  function hasOp(kind, id){
-    return ops.some(function(o){ return o.t === kind && o.id === id; });
-  }
+  function hasOp(kind, id){ return ops.some(function(o){ return o.t === kind && o.id === id; }); }
   function toggleOp(kind, id){
     var idx = -1;
     for (var i = 0; i < ops.length; i++) { if (ops[i].t === kind && ops[i].id === id) { idx = i; break; } }
     if (idx >= 0) ops.splice(idx, 1);
     else ops.push({ t: kind, id: id });
+  }
+
+  function dialSvg(temp, mode){
+    var pct = Math.max(0, Math.min(1, (temp - 16) / 14));
+    var arcLen = 169.6; // pi * 54
+    var dash = mode === "off" ? 0 : (pct * arcLen);
+    var stroke = mode === "cool" ? "#38bdf8" : (mode === "heat" ? "#ff7a3d" : "#4b5565");
+    return '<svg viewBox="0 0 136 96">' +
+      '<path d="M 14 82 A 54 54 0 0 1 122 82" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="9" stroke-linecap="round"/>' +
+      '<path d="M 14 82 A 54 54 0 0 1 122 82" fill="none" stroke="' + stroke + '" stroke-width="9" stroke-linecap="round" stroke-dasharray="' + dash.toFixed(1) + ' ' + arcLen + '"/>' +
+      '</svg>';
   }
 
   function renderClima(){
@@ -470,21 +557,24 @@ input[type=time]{width:100%;font-size:40px;font-weight:800;text-align:center;bac
       var ecoSel = ops.some(function(o){ return o.t === "ha_tog" && o.room === room && o.what === "eco"; });
 
       html += '<div class="card ' + glow + ' ' + (pend ? "pending" : "") + '">' +
-        '<div class="room"><div><div class="name">' + ROOMS[room] + '</div>' +
-          '<div class="state">' + (MODE_LABEL[mode] || mode) + (pend ? " &middot; da applicare" : "") + '</div></div>' +
-          '<div class="temp">' + cur + '&deg;<small>ambiente</small></div></div>' +
-        '<div class="modes">' +
-          '<div class="mode heat ' + (mode === "heat" ? "sel" : "") + '" data-r="' + room + '" data-m="heat">&#128293; Caldo</div>' +
-          '<div class="mode cool ' + (mode === "cool" ? "sel" : "") + '" data-r="' + room + '" data-m="cool">&#10052;&#65039; Freddo</div>' +
-          '<div class="mode off ' + (mode === "off" ? "sel" : "") + '" data-r="' + room + '" data-m="off">&#9209;&#65039; Off</div>' +
+        '<div class="room-hdr"><div><div class="room-name">' + ROOMS[room] + '</div>' +
+          '<div class="room-sub">' + (MODE_LABEL[mode] || mode) + (pend ? " &middot; da applicare" : "") + '</div></div>' +
+          '<div class="amb-pill">Ambiente ' + cur + '&deg;C</div></div>' +
+        '<div class="dial-wrap">' +
+          '<button class="dial-btn" data-r="' + room + '" data-s="-1">&minus;</button>' +
+          '<div class="dial-svg">' + dialSvg(tgt, mode) +
+            '<div class="dial-val">' + tgt + '&deg;</div><div class="dial-lbl">Target</div></div>' +
+          '<button class="dial-btn" data-r="' + room + '" data-s="1">+</button>' +
         '</div>' +
-        '<label class="l">Temperatura target</label>' +
-        '<div class="stepper"><button data-r="' + room + '" data-s="-1">&minus;</button>' +
-          '<div class="val">' + tgt + '&deg;</div><button data-r="' + room + '" data-s="1">+</button></div>' +
-        '<div class="chips" style="margin-top:12px;justify-content:center">' +
-          '<div class="chip ' + (ledSel ? "sel" : "") + '" data-ht="light" data-hr="' + room + '">&#128161; LED ' + (c.l === 0 ? "off" : (c.l === 1 ? "on" : "")) + '</div>' +
-          (room === "alby" ? '<div class="chip ' + (slpSel ? "sel" : "") + '" data-ht="sleep" data-hr="alby">&#127769; Sonno ' + (c.s === 1 ? "on" : "off") + '</div>' : '') +
-          (room === "salotto" ? '<div class="chip ' + (ecoSel ? "sel" : "") + '" data-ht="eco" data-hr="salotto">&#127807; Eco ' + (c.e === 1 ? "on" : "off") + '</div>' : '') +
+        '<div class="modes">' +
+          '<div class="mode heat ' + (mode === "heat" ? "sel" : "") + '" data-r="' + room + '" data-m="heat">Caldo</div>' +
+          '<div class="mode cool ' + (mode === "cool" ? "sel" : "") + '" data-r="' + room + '" data-m="cool">Freddo</div>' +
+          '<div class="mode off ' + (mode === "off" ? "sel" : "") + '" data-r="' + room + '" data-m="off">Off</div>' +
+        '</div>' +
+        '<div class="chips" style="margin-top:11px;justify-content:center">' +
+          '<div class="chip ' + (ledSel ? "sel" : "") + '" data-ht="light" data-hr="' + room + '">LED ' + (c.l === 0 ? "off" : (c.l === 1 ? "on" : "")) + '</div>' +
+          (room === "alby" ? '<div class="chip ' + (slpSel ? "sel" : "") + '" data-ht="sleep" data-hr="alby">Sonno ' + (c.s === 1 ? "on" : "off") + '</div>' : '') +
+          (room === "salotto" ? '<div class="chip ' + (ecoSel ? "sel" : "") + '" data-ht="eco" data-hr="salotto">Eco ' + (c.e === 1 ? "on" : "off") + '</div>' : '') +
         '</div>' +
       '</div>';
     });
@@ -498,7 +588,7 @@ input[type=time]{width:100%;font-size:40px;font-weight:800;text-align:center;bac
         stageAc(room, mode, tgt); haptic("medium"); renderAll();
       });
     });
-    Array.prototype.forEach.call($("roomList").querySelectorAll(".stepper button"), function(el){
+    Array.prototype.forEach.call($("roomList").querySelectorAll(".dial-btn"), function(el){
       el.addEventListener("click", function(){
         var room = el.getAttribute("data-r"), d = parseInt(el.getAttribute("data-s"), 10);
         var c = clima[room] || {};
@@ -521,8 +611,24 @@ input[type=time]{width:100%;font-size:40px;font-weight:800;text-align:center;bac
       });
     });
     $("climaNote").textContent = Object.keys(clima).length
-      ? "Stato letto da Home Assistant all'apertura dell'app."
+      ? "Tocca l'icona di aggiornamento in alto per rileggere i sensori."
       : "Stato non letto: puoi comunque inviare comandi e scene.";
+  }
+
+  function ringCard(label, valTxt, subTxt, pct, color){
+    var r = 27, circ = 2 * Math.PI * r;
+    var dash = Math.max(0, Math.min(1, pct / 100)) * circ;
+    return '<div class="ring-card">' +
+      '<div class="ring-box">' +
+        '<svg width="68" height="68" viewBox="0 0 68 68">' +
+          '<circle cx="34" cy="34" r="' + r + '" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="6"/>' +
+          '<circle cx="34" cy="34" r="' + r + '" fill="none" stroke="' + color + '" stroke-width="6" stroke-linecap="round" stroke-dasharray="' + dash.toFixed(1) + ' ' + circ.toFixed(1) + '"/>' +
+        '</svg>' +
+        '<div class="ring-val">' + valTxt + '</div>' +
+      '</div>' +
+      '<div class="ring-k">' + label + '</div>' +
+      '<div class="ring-s">' + subTxt + '</div>' +
+    '</div>';
   }
 
   function renderOliver(){
@@ -532,17 +638,15 @@ input[type=time]{width:100%;font-size:40px;font-weight:800;text-align:center;bac
     var dk = oliver.dk != null ? oliver.dk : null;
     var ld = oliver.ld != null ? oliver.ld : null;
 
-    var tpPct = tp != null ? Math.min(100, Math.round(tp)) : 0;
-    var ramPct = ru != null ? Math.min(100, Math.round((ru / rt) * 100)) : 0;
-    var dkPct = dk != null ? Math.min(100, Math.round(dk)) : 0;
+    var tpCol = tp >= 72 ? "#ef4444" : (tp >= 60 ? "#f59e0b" : "#22c55e");
+    var ramPct = ru != null ? Math.round((ru / rt) * 100) : 0;
+    var ramCol = ramPct >= 85 ? "#ef4444" : (ramPct >= 70 ? "#f59e0b" : "#38bdf8");
+    var dkCol = dk >= 85 ? "#ef4444" : (dk >= 70 ? "#f59e0b" : "#22c55e");
 
-    $("metricsRow").innerHTML =
-      '<div class="metric"><div class="k">CPU Temp</div><div class="v">' + (tp != null ? tp + '&deg;C' : '--') + '</div>' +
-        '<div class="bar ' + (tp >= 72 ? "bad" : (tp >= 60 ? "warn" : "")) + '"><i style="width:' + tpPct + '%"></i></div></div>' +
-      '<div class="metric"><div class="k">RAM (' + (ld != null ? 'load ' + ld : '7.6G') + ')</div><div class="v">' + (ru != null ? ru + 'G' : '--') + '</div>' +
-        '<div class="bar ' + (ramPct >= 85 ? "bad" : (ramPct >= 70 ? "warn" : "")) + '"><i style="width:' + ramPct + '%"></i></div></div>' +
-      '<div class="metric"><div class="k">Disco</div><div class="v">' + (dk != null ? dk + '%' : '--') + '</div>' +
-        '<div class="bar ' + (dkPct >= 85 ? "bad" : (dkPct >= 70 ? "warn" : "")) + '"><i style="width:' + dkPct + '%"></i></div></div>';
+    $("ringsRow").innerHTML =
+      ringCard("CPU Temp", tp != null ? tp + "&deg;" : "--", ld != null ? ("load " + ld) : "sensor", tp != null ? tp : 0, tpCol) +
+      ringCard("RAM", ru != null ? ru + "G" : "--", "su " + rt + "G", ramPct, ramCol) +
+      ringCard("Disco", dk != null ? dk + "%" : "--", oliver.up ? ("up " + oliver.up) : "root", dk != null ? dk : 0, dkCol);
 
     var sv = oliver.sv || {};
     var svHtml = "";
@@ -559,10 +663,18 @@ input[type=time]{width:100%;font-size:40px;font-weight:800;text-align:center;bac
     var rb = $("rebootBtn");
     var hasRb = hasOp("ops", "reboot");
     rb.classList.toggle("armed", rebootArmed || hasRb);
-    if (hasRb) rb.innerHTML = "&#9989; Reboot in coda (tocca per annullare)";
-    else if (rebootArmed) rb.innerHTML = "&#9888;&#65039; Tocca di nuovo per confermare Reboot";
-    else rb.innerHTML = "&#128257; Reboot completo Oliver";
+    if (hasRb) rb.innerHTML = "Reboot in coda (tocca per annullare)";
+    else if (rebootArmed) rb.innerHTML = "Tocca di nuovo per confermare Reboot";
+    else rb.innerHTML = "Reboot completo Oliver";
   }
+
+  $("refreshBtn").addEventListener("click", function(){
+    var idx = -1;
+    for (var i = 0; i < ops.length; i++) { if (ops[i].t === "refresh") { idx = i; break; } }
+    if (idx >= 0) ops.splice(idx, 1);
+    else ops.push({ t: "refresh" });
+    haptic(); renderAll();
+  });
 
   Array.prototype.forEach.call(document.querySelectorAll("[data-scene]"), function(btn){
     btn.addEventListener("click", function(){
