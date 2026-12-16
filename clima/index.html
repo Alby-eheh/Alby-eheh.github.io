@@ -4,80 +4,138 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<title>Sveglie &amp; Clima</title>
+<title>Oliver &amp; Casa</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
 :root{
-  --bg: var(--tg-theme-bg-color, #14161b);
-  --card: var(--tg-theme-secondary-bg-color, #1e2128);
-  --text: var(--tg-theme-text-color, #f2f4f8);
-  --hint: var(--tg-theme-hint-color, #8b93a1);
+  --bg: var(--tg-theme-bg-color, #0f1218);
+  --card: var(--tg-theme-secondary-bg-color, #191e28);
+  --card2: #222936;
+  --text: var(--tg-theme-text-color, #f4f6fb);
+  --hint: var(--tg-theme-hint-color, #8e98ab);
   --accent: var(--tg-theme-button-color, #ff8a3d);
   --accent-text: var(--tg-theme-button-text-color, #ffffff);
-  --line: rgba(127,127,127,.18);
+  --line: rgba(255,255,255,.09);
   --hot: #ff7a3d;
-  --cold: #4da3ff;
+  --cold: #3b9eff;
   --ok: #34c759;
-  --bad: #ff453a;
+  --warn: #ffb340;
+  --bad: #ff4d4f;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;}
-body{padding:14px 14px 120px;min-height:100vh}
-h1{font-size:20px;margin:2px 0 0}
-.top{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:12px}
-.sub{color:var(--hint);font-size:13px;margin-top:2px}
-.badge{background:var(--accent);color:var(--accent-text);border-radius:999px;font-size:12px;padding:4px 10px;font-weight:600;display:none}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;overflow-x:hidden}
+body{padding:14px 14px 110px;min-height:100vh}
+
+/* Header */
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.brand h1{font-size:21px;font-weight:800;letter-spacing:-.4px;margin:0;display:flex;align-items:center;gap:7px}
+.sub{color:var(--hint);font-size:12.5px;margin-top:3px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.pill-sm{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.07);font-size:11.5px;font-weight:600;color:var(--text);font-variant-numeric:tabular-nums}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--ok);display:inline-block}
+.dot.warn{background:var(--warn)}
+.dot.bad{background:var(--bad)}
+.badge{background:var(--accent);color:var(--accent-text);border-radius:999px;font-size:12px;padding:5px 11px;font-weight:700;white-space:nowrap;flex:none;display:none;box-shadow:0 4px 14px rgba(255,138,61,.35)}
 .badge.on{display:inline-block}
-.tabs{display:flex;background:var(--card);border-radius:14px;padding:4px;margin-bottom:14px}
-.tab{flex:1;text-align:center;padding:10px 0;border-radius:11px;font-weight:600;font-size:14px;color:var(--hint);cursor:pointer}
-.tab.active{background:var(--bg);color:var(--text);box-shadow:0 1px 4px rgba(0,0,0,.25)}
-.card{background:var(--card);border-radius:18px;padding:14px;margin-bottom:12px}
+
+/* Segmented Tabs */
+.tabs{display:grid;grid-template-columns:1fr 1fr 1fr;background:var(--card);border-radius:15px;padding:4px;margin-bottom:14px;border:1px solid var(--line)}
+.tab{text-align:center;padding:9px 4px;border-radius:11px;font-weight:700;font-size:13.5px;color:var(--hint);cursor:pointer;transition:.18s ease;white-space:nowrap}
+.tab.active{background:linear-gradient(135deg,rgba(255,255,255,.11),rgba(255,255,255,.05));color:var(--text);box-shadow:0 2px 8px rgba(0,0,0,.28)}
+
+/* Cards */
+.card{background:var(--card);border-radius:18px;padding:14px;margin-bottom:11px;border:1px solid var(--line);position:relative;overflow:hidden}
+.card.pending{border:1.5px dashed var(--accent)}
+.card.glow-heat{background:linear-gradient(155deg,rgba(255,122,61,.16) 0%,var(--card) 60%);border-color:rgba(255,122,61,.45)}
+.card.glow-cool{background:linear-gradient(155deg,rgba(59,158,255,.16) 0%,var(--card) 60%);border-color:rgba(59,158,255,.45)}
+
+/* Hero Next Alarm Banner */
+.hero{background:linear-gradient(135deg,rgba(255,138,61,.18),rgba(255,138,61,.04));border:1px solid rgba(255,138,61,.32);border-radius:16px;padding:12px 14px;margin-bottom:12px;font-size:13px;line-height:1.45;display:flex;align-items:center;gap:10px}
+.hero .ico{font-size:22px;flex:none}
+
+/* Alarm Cards */
 .alarm{display:flex;align-items:center;gap:12px}
-.alarm .time{font-size:34px;font-weight:700;letter-spacing:-1px;min-width:98px}
+.alarm .time{font-size:32px;font-weight:800;letter-spacing:-1px;font-variant-numeric:tabular-nums;min-width:88px}
 .alarm.off .time,.alarm.off .meta{opacity:.38}
-.alarm .meta{flex:1;font-size:13px;color:var(--hint);line-height:1.45}
-.alarm .meta b{color:var(--text);font-weight:600}
-.switch{position:relative;width:50px;height:30px;flex:none}
+.alarm .meta{flex:1;min-width:0}
+.alarm .roomline{font-size:13.5px;font-weight:700;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tags{display:flex;flex-wrap:wrap;gap:5px}
+.tag{font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.07);color:var(--hint)}
+.tag.hot{background:rgba(255,122,61,.16);color:#ffaa78}
+.tag.new{background:rgba(255,138,61,.22);color:var(--accent)}
+
+.switch{position:relative;width:48px;height:28px;flex:none;cursor:pointer}
 .switch input{display:none}
-.switch span{position:absolute;inset:0;background:rgba(127,127,127,.35);border-radius:999px;transition:.2s}
-.switch span:before{content:"";position:absolute;width:24px;height:24px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}
+.switch span{position:absolute;inset:0;background:rgba(255,255,255,.16);border-radius:999px;transition:.2s}
+.switch span:before{content:"";position:absolute;width:22px;height:22px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s;box-shadow:0 1px 4px rgba(0,0,0,.3)}
 .switch input:checked+span{background:var(--ok)}
 .switch input:checked+span:before{transform:translateX(20px)}
-.del{background:none;border:0;color:var(--bad);font-size:20px;padding:6px;cursor:pointer}
-.pending{border:1.5px dashed var(--accent)}
-.empty{text-align:center;color:var(--hint);padding:26px 8px;font-size:14px}
-.btn{display:block;width:100%;border:0;border-radius:14px;padding:14px;font-size:16px;font-weight:600;background:var(--accent);color:var(--accent-text);cursor:pointer}
-.btn.ghost{background:var(--card);color:var(--accent);border:1.5px solid var(--line)}
-label.l{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.6px;color:var(--hint);margin:14px 0 7px}
-input[type=time]{width:100%;font-size:44px;font-weight:700;text-align:center;background:var(--bg);color:var(--text);border:1.5px solid var(--line);border-radius:16px;padding:10px 0}
-.chips{display:flex;gap:8px;flex-wrap:wrap}
-.chip{padding:9px 14px;border-radius:999px;background:var(--bg);border:1.5px solid var(--line);font-size:14px;font-weight:600;cursor:pointer}
+.del{background:rgba(255,77,79,.12);border:0;color:var(--bad);font-size:16px;width:32px;height:32px;border-radius:10px;cursor:pointer;flex:none;display:flex;align-items:center;justify-content:center}
+
+.empty{text-align:center;color:var(--hint);padding:24px 10px;font-size:13.5px;line-height:1.5}
+
+/* Buttons & Form Controls */
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:0;border-radius:14px;padding:13px 14px;font-size:15px;font-weight:700;background:var(--accent);color:var(--accent-text);cursor:pointer}
+.btn.ghost{background:var(--card);color:var(--accent);border:1px solid rgba(255,138,61,.35)}
+.btn.danger{background:rgba(255,77,79,.14);color:#ff6b6d;border:1px solid rgba(255,77,79,.38)}
+.btn.danger.armed{background:var(--bad);color:#fff}
+
+label.l{display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:var(--hint);margin:13px 0 7px}
+input[type=time]{width:100%;font-size:40px;font-weight:800;text-align:center;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:15px;padding:8px 0;font-variant-numeric:tabular-nums}
+.chips{display:flex;gap:7px;flex-wrap:wrap}
+.chip{padding:8px 13px;border-radius:999px;background:var(--bg);border:1px solid var(--line);font-size:13px;font-weight:600;cursor:pointer;color:var(--text)}
 .chip.sel{background:var(--accent);color:var(--accent-text);border-color:var(--accent)}
-.stepper{display:flex;align-items:center;justify-content:center;gap:18px}
-.stepper button{width:46px;height:46px;border-radius:50%;border:1.5px solid var(--line);background:var(--bg);color:var(--text);font-size:24px;cursor:pointer}
-.stepper .val{font-size:34px;font-weight:700;min-width:84px;text-align:center}
-.summary{margin-top:14px;padding:11px 13px;border-radius:13px;background:rgba(255,138,61,.12);font-size:14px;line-height:1.4}
+
+.stepper{display:flex;align-items:center;justify-content:center;gap:16px}
+.stepper button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:22px;font-weight:700;cursor:pointer}
+.stepper .val{font-size:32px;font-weight:800;min-width:78px;text-align:center;font-variant-numeric:tabular-nums}
+.summary{margin-top:13px;padding:10px 12px;border-radius:12px;background:rgba(255,138,61,.12);border:1px solid rgba(255,138,61,.25);font-size:13px;line-height:1.45}
+
+/* Clima Room Cards */
 .room{display:flex;justify-content:space-between;align-items:flex-start}
-.room .name{font-size:17px;font-weight:700}
-.room .state{font-size:13px;color:var(--hint);margin-top:2px}
-.room .temp{font-size:38px;font-weight:700;letter-spacing:-1px;text-align:right}
-.room .temp small{display:block;font-size:12px;font-weight:500;color:var(--hint);letter-spacing:0}
-.modes{display:flex;gap:8px;margin:14px 0 4px}
-.mode{flex:1;text-align:center;padding:12px 0;border-radius:13px;background:var(--bg);border:1.5px solid var(--line);font-weight:600;font-size:14px;cursor:pointer}
+.room .name{font-size:17px;font-weight:800}
+.room .state{font-size:12.5px;color:var(--hint);margin-top:2px}
+.room .temp{font-size:36px;font-weight:800;letter-spacing:-1px;text-align:right;font-variant-numeric:tabular-nums;line-height:1}
+.room .temp small{display:block;font-size:11px;font-weight:600;color:var(--hint);letter-spacing:0;margin-top:3px}
+.modes{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:13px 0 4px}
+.mode{text-align:center;padding:11px 4px;border-radius:12px;background:rgba(0,0,0,.22);border:1px solid var(--line);font-weight:700;font-size:13.5px;cursor:pointer}
 .mode.sel.heat{background:var(--hot);border-color:var(--hot);color:#fff}
 .mode.sel.cool{background:var(--cold);border-color:var(--cold);color:#fff}
-.mode.sel.off{background:#6b7280;border-color:#6b7280;color:#fff}
-.note{font-size:12px;color:var(--hint);text-align:center;margin-top:14px;line-height:1.5}
+.mode.sel.off{background:#525b6c;border-color:#525b6c;color:#fff}
+.scenes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+
+/* Action Grid & Telemetry (Oliver Tab) */
+.metrics{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:11px}
+.metric{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:10px 10px 9px}
+.metric .k{font-size:11px;color:var(--hint);font-weight:700;text-transform:uppercase;letter-spacing:.4px}
+.metric .v{font-size:20px;font-weight:800;margin:3px 0 6px;font-variant-numeric:tabular-nums}
+.bar{height:5px;border-radius:999px;background:rgba(255,255,255,.1);overflow:hidden}
+.bar>i{display:block;height:100%;border-radius:999px;background:var(--ok)}
+.bar.warn>i{background:var(--warn)}
+.bar.bad>i{background:var(--bad)}
+
+.svc-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:8px}
+.svc{display:flex;align-items:center;gap:7px;padding:7px 9px;border-radius:11px;background:rgba(255,255,255,.04);font-size:12.5px;font-weight:600}
+
+.act-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.act{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:11px 12px;border-radius:14px;background:var(--bg);border:1px solid var(--line);color:var(--text);font-size:13px;font-weight:700;cursor:pointer;text-align:left}
+.act small{font-size:11px;font-weight:500;color:var(--hint)}
+.act.sel{border-color:var(--accent);background:rgba(255,138,61,.16)}
+
+.sec-title{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:var(--hint);margin:2px 0 6px}
+.note{font-size:12px;color:var(--hint);text-align:center;margin-top:12px;line-height:1.45}
 .hidden{display:none}
-.fallbackbar{position:fixed;left:0;right:0;bottom:0;padding:12px 14px calc(12px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line)}
+.fallbackbar{position:fixed;left:0;right:0;bottom:0;padding:12px 14px calc(12px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line);z-index:20}
 </style>
 </head>
 <body>
 
 <div class="top">
-  <div>
-    <h1>Sveglie &amp; Clima</h1>
-    <div class="sub" id="now">&nbsp;</div>
+  <div class="brand">
+    <h1>&#129418; Oliver &amp; Casa</h1>
+    <div class="sub">
+      <span id="now">IT --:--</span>
+      <span class="pill-sm" id="cpuPill"><span class="dot" id="cpuDot"></span><span id="cpuTxt">CPU --</span></span>
+    </div>
   </div>
   <span class="badge" id="badge"></span>
 </div>
@@ -85,15 +143,24 @@ input[type=time]{width:100%;font-size:44px;font-weight:700;text-align:center;bac
 <div class="tabs">
   <div class="tab active" data-tab="alarms">&#9200; Sveglie</div>
   <div class="tab" data-tab="clima">&#10052;&#65039; Clima</div>
+  <div class="tab" data-tab="oliver">&#128421;&#65039; Oliver</div>
 </div>
 
+<!-- TAB 1: SVEGLIE -->
 <section id="tab-alarms">
+  <div id="nextHero"></div>
   <div id="alarmList"></div>
 
   <button class="btn ghost" id="openForm">&#65291; Nuova sveglia</button>
 
-  <div class="card hidden" id="form" style="margin-top:12px">
-    <label class="l" style="margin-top:0">Ora della sveglia</label>
+  <div class="card hidden" id="form" style="margin-top:11px">
+    <label class="l" style="margin-top:0">Scelta rapida o orario</label>
+    <div class="chips" id="fPresets" style="margin-bottom:10px">
+      <div class="chip" data-t="07:00">07:00</div>
+      <div class="chip sel" data-t="07:30">07:30</div>
+      <div class="chip" data-t="08:00">08:00</div>
+      <div class="chip" data-t="08:30">08:30</div>
+    </div>
     <input type="time" id="fTime" value="07:30">
 
     <label class="l">Stanza da riscaldare</label>
@@ -102,14 +169,14 @@ input[type=time]{width:100%;font-size:44px;font-weight:700;text-align:center;bac
       <div class="chip" data-v="salotto">Salotto</div>
     </div>
 
-    <label class="l">Temperatura</label>
+    <label class="l">Temperatura target</label>
     <div class="stepper">
       <button id="tMinus">&minus;</button>
       <div class="val"><span id="fTemp">22</span>&deg;</div>
       <button id="tPlus">+</button>
     </div>
 
-    <label class="l">Accendi il condizionatore</label>
+    <label class="l">Accendi condizionatore</label>
     <div class="chips" id="fLead">
       <div class="chip" data-v="15">15 min prima</div>
       <div class="chip sel" data-v="30">30 min prima</div>
@@ -117,7 +184,7 @@ input[type=time]{width:100%;font-size:44px;font-weight:700;text-align:center;bac
       <div class="chip" data-v="60">1 ora prima</div>
     </div>
 
-    <label class="l">Ripeti</label>
+    <label class="l">Ripetizione</label>
     <div class="chips" id="fRepeat">
       <div class="chip sel" data-v="once">Una volta</div>
       <div class="chip" data-v="weekdays">Lun&ndash;Ven</div>
@@ -125,16 +192,57 @@ input[type=time]{width:100%;font-size:44px;font-weight:700;text-align:center;bac
     </div>
 
     <div class="summary" id="summary"></div>
-    <button class="btn" id="addBtn" style="margin-top:14px">Aggiungi alla lista</button>
+    <button class="btn" id="addBtn" style="margin-top:13px">Aggiungi sveglia</button>
   </div>
 </section>
 
+<!-- TAB 2: CLIMA -->
 <section id="tab-clima" class="hidden">
+  <div class="scenes">
+    <button class="act" data-scene="night_alby">&#127769; Buonanotte Alby<small>Caldo 21&deg; &middot; Sonno &middot; LED off</small></button>
+    <button class="act" data-scene="all_off">&#128721; Spegni TUTTI<small>Alby + Salotto Off</small></button>
+  </div>
   <div id="roomList"></div>
   <div class="note" id="climaNote"></div>
 </section>
 
-<div class="note" id="hint">Le modifiche vengono inviate al bot quando premi il pulsante in basso.</div>
+<!-- TAB 3: OLIVER -->
+<section id="tab-oliver" class="hidden">
+  <div class="metrics" id="metricsRow"></div>
+
+  <div class="card">
+    <div class="sec-title">Servizi su Oliver</div>
+    <div class="svc-grid" id="svcGrid"></div>
+  </div>
+
+  <div class="card">
+    <div class="sec-title">Modalit&agrave; &amp; Azioni Server</div>
+    <div class="act-grid">
+      <button class="act" data-ops="night_on">&#127769; Modalit&agrave; Notte<small>Risparmio / silenziosa</small></button>
+      <button class="act" data-ops="night_off">&#9728;&#65039; Modalit&agrave; Giorno<small>Ripristina tutto</small></button>
+      <button class="act" data-ops="restart_deals">&#128260; Riavvia Deals Bot<small>Servizio offerte TG</small></button>
+      <button class="act" data-ops="restart_fleet">&#128260; Riavvia Utility Fleet<small>Flotta bot secondari</small></button>
+      <button class="act" data-ops="run_ig">&#128172; Controlla IG<small>DM &amp; commenti</small></button>
+      <button class="act" data-ops="run_social">&#128640; Forza Sync Social<small>Cartoline &amp; sito</small></button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="sec-title">Invia Report / Log in Chat</div>
+    <div class="act-grid">
+      <button class="act" data-ops="report_salute">&#128421;&#65039; Salute &amp; CPU<small>Report completo</small></button>
+      <button class="act" data-ops="report_net">&#128246; Wi-Fi &amp; Rete<small>Segnale &amp; ping</small></button>
+      <button class="act" data-ops="report_predictive">&#128302; Predittiva<small>Trend temperatura</small></button>
+      <button class="act" data-ops="report_db">&#128202; Statistiche DB<small>Offerte pubblicate</small></button>
+      <button class="act" data-ops="logs_deals">&#128220; Log Deals Bot<small>Ultime 18 righe</small></button>
+      <button class="act" data-ops="logs_social">&#128220; Log Social/IG<small>Ultimi cicli</small></button>
+    </div>
+  </div>
+
+  <button class="btn danger" id="rebootBtn">&#128257; Reboot completo Oliver</button>
+</section>
+
+<div class="note" id="hint">Le azioni selezionate vengono inviate al bot quando premi il pulsante in basso.</div>
 
 <div class="fallbackbar hidden" id="fallback">
   <button class="btn" id="fallbackBtn">Applica</button>
@@ -143,16 +251,26 @@ input[type=time]{width:100%;font-size:44px;font-weight:700;text-align:center;bac
 <script>
 (function(){
   var tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
-  var inTelegram = !!(tg && tg.initData);
+  var inTelegram = !!(tg && tg.platform && tg.platform !== "unknown" && typeof tg.sendData === "function");
   if (tg) { try { tg.ready(); tg.expand(); } catch(e){} }
 
   var ROOMS = { alby: "Stanza Alby", salotto: "Salotto" };
   var REPEAT = { once: "Una volta", weekdays: "Lun\u2013Ven", daily: "Ogni giorno" };
   var MODE_LABEL = { heat: "Caldo", cool: "Freddo", off: "Spento", dry: "Deumidifica", fan_only: "Ventola", auto: "Auto", heat_cool: "Auto" };
+  var SVC_LABELS = {
+    deals: "Deals Bot",
+    ops: "Ops Bot",
+    aura: "Aura Music",
+    ha: "Home Assistant",
+    adguard: "AdGuard DNS",
+    quiz: "QuizMedicina",
+    cf: "Cloudflared"
+  };
 
+  function getParams(){ return new URLSearchParams(location.search); }
   function decodeState(){
     try {
-      var s = new URLSearchParams(location.search).get("s");
+      var s = getParams().get("s");
       if (!s) return null;
       s = s.replace(/-/g, "+").replace(/_/g, "/");
       while (s.length % 4) s += "=";
@@ -160,13 +278,15 @@ input[type=time]{width:100%;font-size:44px;font-weight:700;text-align:center;bac
     } catch(e) { return null; }
   }
 
-  var raw = decodeState() || { n: "--:--", a: [], c: {} };
+  var raw = decodeState() || { n: "--:--", a: [], c: {}, o: {} };
   var alarms = (raw.a || []).map(function(x){
     return { id: x.i, h: x.h, m: x.m, room: x.r, temp: x.t, lead: x.l, repeat: x.p, on: !!x.e, isNew: false };
   });
   var clima = raw.c || {};
+  var oliver = raw.o || {};
   var ops = [];
   var newCounter = 0;
+  var rebootArmed = false;
 
   var f = { room: "alby", temp: 22, lead: 30, repeat: "once" };
 
@@ -181,31 +301,61 @@ input[type=time]{width:100%;font-size:44px;font-weight:700;text-align:center;bac
 
   function renderBadge(){
     var b = $("badge");
-    if (ops.length) { b.textContent = ops.length + (ops.length === 1 ? " modifica" : " modifiche"); b.classList.add("on"); }
-    else { b.classList.remove("on"); }
+    if (ops.length) {
+      b.textContent = ops.length + (ops.length === 1 ? " mod." : " mod.");
+      b.classList.add("on");
+    } else {
+      b.classList.remove("on");
+    }
+    var label = "Applica " + ops.length + (ops.length === 1 ? " azione" : " azioni");
     if (tg && inTelegram) {
-      if (ops.length) {
-        tg.MainButton.setText("Applica " + ops.length + (ops.length === 1 ? " modifica" : " modifiche"));
-        tg.MainButton.show();
-      } else { tg.MainButton.hide(); }
+      if (ops.length) { tg.MainButton.setText(label); tg.MainButton.show(); }
+      else { tg.MainButton.hide(); }
     } else {
       $("fallback").classList.toggle("hidden", !ops.length);
-      $("fallbackBtn").textContent = "Applica " + ops.length + " (modalit\u00e0 test, fuori da Telegram)";
+      $("fallbackBtn").textContent = label + " (anteprima browser)";
+    }
+  }
+
+  function renderHeader(){
+    $("now").textContent = "IT " + (raw.n || "--:--") + (oliver.up ? (" \u00b7 up " + oliver.up) : "");
+    var tp = oliver.tp;
+    if (tp != null) {
+      $("cpuTxt").textContent = "Oliver " + tp + "\u00b0C";
+      $("cpuDot").className = "dot" + (tp >= 72 ? " bad" : (tp >= 60 ? " warn" : ""));
+    } else {
+      $("cpuTxt").textContent = "Oliver";
     }
   }
 
   function renderAlarms(){
+    var active = alarms.filter(function(a){ return a.on; });
+    var hero = $("nextHero");
+    if (active.length) {
+      var nx = active[0];
+      hero.innerHTML = '<div class="hero"><div class="ico">&#128293;</div><div><b>Prossimo pre-riscaldamento: ' +
+        preheatTime(nx.h, nx.m, nx.lead) + '</b><br><span style="color:var(--hint)">' +
+        (ROOMS[nx.room] || nx.room) + ' a ' + nx.temp + '&deg;C &middot; sveglia ' + pad(nx.h) + ':' + pad(nx.m) + '</span></div></div>';
+    } else {
+      hero.innerHTML = "";
+    }
+
     var list = $("alarmList");
     if (!alarms.length) {
-      list.innerHTML = '<div class="card empty">Nessuna sveglia.<br>Premi <b>Nuova sveglia</b> per crearne una:<br>il condizionatore si accende da solo prima che suoni.</div>';
+      list.innerHTML = '<div class="card empty">Nessuna sveglia impostata.<br>Premi <b>+ Nuova sveglia</b>: il condizionatore si accende in automatico prima che suoni.</div>';
       return;
     }
     list.innerHTML = alarms.map(function(a, idx){
       return '<div class="card alarm ' + (a.on ? "" : "off") + (a.isNew ? " pending" : "") + '">' +
         '<div class="time">' + pad(a.h) + ':' + pad(a.m) + '</div>' +
-        '<div class="meta">&#128293; <b>' + (ROOMS[a.room] || a.room) + '</b> ' + a.temp + '&deg;<br>' +
-          'Parte alle <b>' + preheatTime(a.h, a.m, a.lead) + '</b><br>' + (REPEAT[a.repeat] || a.repeat) +
-          (a.isNew ? ' &middot; <b style="color:var(--accent)">nuova</b>' : '') + '</div>' +
+        '<div class="meta">' +
+          '<div class="roomline">' + (ROOMS[a.room] || a.room) + ' &middot; ' + a.temp + '&deg;C</div>' +
+          '<div class="tags">' +
+            '<span class="tag hot">&#128293; ' + preheatTime(a.h, a.m, a.lead) + '</span>' +
+            '<span class="tag">' + (REPEAT[a.repeat] || a.repeat) + '</span>' +
+            (a.isNew ? '<span class="tag new">nuova</span>' : '') +
+          '</div>' +
+        '</div>' +
         '<label class="switch"><input type="checkbox" data-i="' + idx + '" ' + (a.on ? "checked" : "") + '><span></span></label>' +
         '<button class="del" data-d="' + idx + '" aria-label="Elimina">&#128465;</button>' +
       '</div>';
@@ -238,7 +388,7 @@ input[type=time]{width:100%;font-size:44px;font-weight:700;text-align:center;bac
     var t = $("fTime").value || "07:30";
     var hm = t.split(":"); var h = parseInt(hm[0], 10), m = parseInt(hm[1], 10);
     $("summary").innerHTML = "&#128293; Alle <b>" + preheatTime(h, m, f.lead) + "</b> accendo <b>" + ROOMS[f.room] +
-      "</b> a <b>" + f.temp + "&deg;</b> (display spento), cos&igrave; alle <b>" + pad(h) + ":" + pad(m) + "</b> trovi caldo.";
+      "</b> a <b>" + f.temp + "&deg;C</b> (display LED spento), cos&igrave; alle <b>" + pad(h) + ":" + pad(m) + "</b> trovi caldo.";
   }
 
   function bindChips(id, key, num){
@@ -253,6 +403,15 @@ input[type=time]{width:100%;font-size:44px;font-weight:700;text-align:center;bac
     });
   }
 
+  Array.prototype.forEach.call($("fPresets").children, function(ch){
+    ch.addEventListener("click", function(){
+      Array.prototype.forEach.call($("fPresets").children, function(c){ c.classList.remove("sel"); });
+      ch.classList.add("sel");
+      $("fTime").value = ch.getAttribute("data-t");
+      haptic(); renderSummary();
+    });
+  });
+
   $("openForm").addEventListener("click", function(){
     $("form").classList.toggle("hidden"); haptic();
     if (!$("form").classList.contains("hidden")) { $("form").scrollIntoView({ behavior: "smooth" }); }
@@ -266,8 +425,7 @@ input[type=time]{width:100%;font-size:44px;font-weight:700;text-align:center;bac
   bindChips("fRepeat", "repeat", false);
 
   $("addBtn").addEventListener("click", function(){
-    var t = $("fTime").value;
-    if (!t) { return; }
+    var t = $("fTime").value; if (!t) return;
     var hm = t.split(":"); var h = parseInt(hm[0], 10), m = parseInt(hm[1], 10);
     var op = { t: "add", h: h, m: m, room: f.room, temp: f.temp, lead: f.lead, repeat: f.repeat, on: true };
     ops.push(op);
@@ -284,7 +442,21 @@ input[type=time]{width:100%;font-size:44px;font-weight:700;text-align:center;bac
     clima[room].pm = mode; clima[room].pt = temp;
   }
 
+  function hasOp(kind, id){
+    return ops.some(function(o){ return o.t === kind && o.id === id; });
+  }
+  function toggleOp(kind, id){
+    var idx = -1;
+    for (var i = 0; i < ops.length; i++) { if (ops[i].t === kind && ops[i].id === id) { idx = i; break; } }
+    if (idx >= 0) ops.splice(idx, 1);
+    else ops.push({ t: kind, id: id });
+  }
+
   function renderClima(){
+    Array.prototype.forEach.call(document.querySelectorAll("[data-scene]"), function(btn){
+      btn.classList.toggle("sel", hasOp("scene", btn.getAttribute("data-scene")));
+    });
+
     var html = "";
     Object.keys(ROOMS).forEach(function(room){
       var c = clima[room] || {};
@@ -292,7 +464,12 @@ input[type=time]{width:100%;font-size:44px;font-weight:700;text-align:center;bac
       var tgt = (c.pt != null ? c.pt : (c.t != null ? c.t : 22));
       var cur = (c.c != null ? c.c : "--");
       var pend = !!c.pm;
-      html += '<div class="card ' + (pend ? "pending" : "") + '">' +
+      var glow = mode === "heat" ? "glow-heat" : (mode === "cool" ? "glow-cool" : "");
+      var ledSel = ops.some(function(o){ return o.t === "ha_tog" && o.room === room && o.what === "light"; });
+      var slpSel = ops.some(function(o){ return o.t === "ha_tog" && o.room === room && o.what === "sleep"; });
+      var ecoSel = ops.some(function(o){ return o.t === "ha_tog" && o.room === room && o.what === "eco"; });
+
+      html += '<div class="card ' + glow + ' ' + (pend ? "pending" : "") + '">' +
         '<div class="room"><div><div class="name">' + ROOMS[room] + '</div>' +
           '<div class="state">' + (MODE_LABEL[mode] || mode) + (pend ? " &middot; da applicare" : "") + '</div></div>' +
           '<div class="temp">' + cur + '&deg;<small>ambiente</small></div></div>' +
@@ -301,12 +478,18 @@ input[type=time]{width:100%;font-size:44px;font-weight:700;text-align:center;bac
           '<div class="mode cool ' + (mode === "cool" ? "sel" : "") + '" data-r="' + room + '" data-m="cool">&#10052;&#65039; Freddo</div>' +
           '<div class="mode off ' + (mode === "off" ? "sel" : "") + '" data-r="' + room + '" data-m="off">&#9209;&#65039; Off</div>' +
         '</div>' +
-        '<label class="l">Temperatura desiderata</label>' +
+        '<label class="l">Temperatura target</label>' +
         '<div class="stepper"><button data-r="' + room + '" data-s="-1">&minus;</button>' +
           '<div class="val">' + tgt + '&deg;</div><button data-r="' + room + '" data-s="1">+</button></div>' +
+        '<div class="chips" style="margin-top:12px;justify-content:center">' +
+          '<div class="chip ' + (ledSel ? "sel" : "") + '" data-ht="light" data-hr="' + room + '">&#128161; LED ' + (c.l === 0 ? "off" : (c.l === 1 ? "on" : "")) + '</div>' +
+          (room === "alby" ? '<div class="chip ' + (slpSel ? "sel" : "") + '" data-ht="sleep" data-hr="alby">&#127769; Sonno ' + (c.s === 1 ? "on" : "off") + '</div>' : '') +
+          (room === "salotto" ? '<div class="chip ' + (ecoSel ? "sel" : "") + '" data-ht="eco" data-hr="salotto">&#127807; Eco ' + (c.e === 1 ? "on" : "off") + '</div>' : '') +
+        '</div>' +
       '</div>';
     });
     $("roomList").innerHTML = html;
+
     Array.prototype.forEach.call($("roomList").querySelectorAll(".mode"), function(el){
       el.addEventListener("click", function(){
         var room = el.getAttribute("data-r"), mode = el.getAttribute("data-m");
@@ -319,41 +502,119 @@ input[type=time]{width:100%;font-size:44px;font-weight:700;text-align:center;bac
       el.addEventListener("click", function(){
         var room = el.getAttribute("data-r"), d = parseInt(el.getAttribute("data-s"), 10);
         var c = clima[room] || {};
-        var mode = c.pm || c.m || "heat";
-        if (mode === "off") { mode = "heat"; }
+        var mode = c.pm || c.m || "heat"; if (mode === "off") mode = "heat";
         var tgt = (c.pt != null ? c.pt : (c.t != null ? c.t : 22));
         tgt = Math.max(16, Math.min(30, tgt + d));
         stageAc(room, mode, tgt); haptic(); renderAll();
       });
     });
+    Array.prototype.forEach.call($("roomList").querySelectorAll("[data-ht]"), function(el){
+      el.addEventListener("click", function(){
+        var what = el.getAttribute("data-ht"), room = el.getAttribute("data-hr");
+        var idx = -1;
+        for (var i = 0; i < ops.length; i++) {
+          if (ops[i].t === "ha_tog" && ops[i].room === room && ops[i].what === what) { idx = i; break; }
+        }
+        if (idx >= 0) ops.splice(idx, 1);
+        else ops.push({ t: "ha_tog", room: room, what: what });
+        haptic(); renderAll();
+      });
+    });
     $("climaNote").textContent = Object.keys(clima).length
-      ? "Stato letto da Home Assistant quando hai aperto l'app. Dopo ogni applicazione il bot ti invia una versione aggiornata."
-      : "Stato dei condizionatori non disponibile: puoi comunque inviare i comandi.";
+      ? "Stato letto da Home Assistant all'apertura dell'app."
+      : "Stato non letto: puoi comunque inviare comandi e scene.";
   }
 
-  function renderAll(){
-    $("now").textContent = "Ora in Italia: " + (raw.n || "--:--") + " \u00b7 le sveglie sono sempre in ora italiana";
-    renderAlarms(); renderClima(); renderBadge();
+  function renderOliver(){
+    var tp = oliver.tp != null ? oliver.tp : null;
+    var ru = oliver.ru != null ? oliver.ru : null;
+    var rt = oliver.rt != null ? oliver.rt : 7.6;
+    var dk = oliver.dk != null ? oliver.dk : null;
+    var ld = oliver.ld != null ? oliver.ld : null;
+
+    var tpPct = tp != null ? Math.min(100, Math.round(tp)) : 0;
+    var ramPct = ru != null ? Math.min(100, Math.round((ru / rt) * 100)) : 0;
+    var dkPct = dk != null ? Math.min(100, Math.round(dk)) : 0;
+
+    $("metricsRow").innerHTML =
+      '<div class="metric"><div class="k">CPU Temp</div><div class="v">' + (tp != null ? tp + '&deg;C' : '--') + '</div>' +
+        '<div class="bar ' + (tp >= 72 ? "bad" : (tp >= 60 ? "warn" : "")) + '"><i style="width:' + tpPct + '%"></i></div></div>' +
+      '<div class="metric"><div class="k">RAM (' + (ld != null ? 'load ' + ld : '7.6G') + ')</div><div class="v">' + (ru != null ? ru + 'G' : '--') + '</div>' +
+        '<div class="bar ' + (ramPct >= 85 ? "bad" : (ramPct >= 70 ? "warn" : "")) + '"><i style="width:' + ramPct + '%"></i></div></div>' +
+      '<div class="metric"><div class="k">Disco</div><div class="v">' + (dk != null ? dk + '%' : '--') + '</div>' +
+        '<div class="bar ' + (dkPct >= 85 ? "bad" : (dkPct >= 70 ? "warn" : "")) + '"><i style="width:' + dkPct + '%"></i></div></div>';
+
+    var sv = oliver.sv || {};
+    var svHtml = "";
+    Object.keys(SVC_LABELS).forEach(function(k){
+      var up = sv[k] === 1;
+      svHtml += '<div class="svc"><span class="dot ' + (sv[k] == null ? "warn" : (up ? "" : "bad")) + '"></span>' + SVC_LABELS[k] + '</div>';
+    });
+    $("svcGrid").innerHTML = svHtml;
+
+    Array.prototype.forEach.call(document.querySelectorAll("[data-ops]"), function(btn){
+      btn.classList.toggle("sel", hasOp("ops", btn.getAttribute("data-ops")));
+    });
+
+    var rb = $("rebootBtn");
+    var hasRb = hasOp("ops", "reboot");
+    rb.classList.toggle("armed", rebootArmed || hasRb);
+    if (hasRb) rb.innerHTML = "&#9989; Reboot in coda (tocca per annullare)";
+    else if (rebootArmed) rb.innerHTML = "&#9888;&#65039; Tocca di nuovo per confermare Reboot";
+    else rb.innerHTML = "&#128257; Reboot completo Oliver";
   }
 
+  Array.prototype.forEach.call(document.querySelectorAll("[data-scene]"), function(btn){
+    btn.addEventListener("click", function(){
+      toggleOp("scene", btn.getAttribute("data-scene")); haptic("medium"); renderAll();
+    });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-ops]"), function(btn){
+    btn.addEventListener("click", function(){
+      toggleOp("ops", btn.getAttribute("data-ops")); haptic("medium"); renderAll();
+    });
+  });
+  $("rebootBtn").addEventListener("click", function(){
+    if (hasOp("ops", "reboot")) { toggleOp("ops", "reboot"); rebootArmed = false; }
+    else if (!rebootArmed) { rebootArmed = true; haptic("medium"); }
+    else { toggleOp("ops", "reboot"); rebootArmed = false; haptic("heavy"); }
+    renderAll();
+  });
+
+  function switchTab(which){
+    Array.prototype.forEach.call(document.querySelectorAll(".tab"), function(t){
+      t.classList.toggle("active", t.getAttribute("data-tab") === which);
+    });
+    $("tab-alarms").classList.toggle("hidden", which !== "alarms");
+    $("tab-clima").classList.toggle("hidden", which !== "clima");
+    $("tab-oliver").classList.toggle("hidden", which !== "oliver");
+  }
   Array.prototype.forEach.call(document.querySelectorAll(".tab"), function(tab){
     tab.addEventListener("click", function(){
-      Array.prototype.forEach.call(document.querySelectorAll(".tab"), function(t){ t.classList.remove("active"); });
-      tab.classList.add("active"); haptic();
-      var which = tab.getAttribute("data-tab");
-      $("tab-alarms").classList.toggle("hidden", which !== "alarms");
-      $("tab-clima").classList.toggle("hidden", which !== "clima");
+      haptic(); switchTab(tab.getAttribute("data-tab"));
     });
   });
 
+  function renderAll(){
+    renderHeader(); renderAlarms(); renderClima(); renderOliver(); renderBadge();
+  }
+
   function send(){
     if (!ops.length) return;
-    var payload = JSON.stringify({ v: 1, ops: ops.map(function(o){ var c = {}; for (var k in o) { if (k !== "_op") c[k] = o[k]; } return c; }) });
+    var payload = JSON.stringify({
+      v: 2,
+      ops: ops.map(function(o){
+        var c = {}; for (var k in o) { if (k !== "_op") c[k] = o[k]; } return c;
+      })
+    });
     if (tg && inTelegram) { tg.sendData(payload); }
-    else { alert("Test fuori da Telegram. Payload:\n" + payload); }
+    else { alert("Anteprima browser (" + (tg ? tg.platform : "no-tg") + "). Payload:\n" + payload); }
   }
   if (tg && inTelegram) { tg.MainButton.onClick(send); }
   $("fallbackBtn").addEventListener("click", send);
+
+  var initTab = getParams().get("tab");
+  if (initTab === "clima" || initTab === "oliver") switchTab(initTab);
 
   renderSummary();
   renderAll();
